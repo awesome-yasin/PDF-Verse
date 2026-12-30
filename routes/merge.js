@@ -57,7 +57,7 @@ router.get('/delete/:index', (req, res) => {
 async function mergePdfs(pdfs) {
   const mergedPdf = await PDFDocument.create();
   for (const pdf of pdfs) {
-    const sourcePdf = await PDFDocument.load(pdf);
+    const sourcePdf = await PDFDocument.load(pdf, { ignoreEncryption: true });
     const pages = await mergedPdf.copyPages(sourcePdf, sourcePdf.getPageIndices());
     for (const page of pages) {
       mergedPdf.addPage(page);

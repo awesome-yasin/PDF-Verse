@@ -1,993 +1,122 @@
 
-// █▀█ █▀▄ █▀▀   █▀▄▀█ █▀▀ █▀█ █▀▀ █▀▀ █▀█   ░░█ ▄▀█ █░█ ▄▀█ █▀▀ █▀█ █ █▀█ ▀█▀   █▀▀ █▀█ █▀▄ █▀▀
-// █▀▀ █▄▀ █▀░   █░▀░█ ██▄ █▀▄ █▄█ ██▄ █▀▄   █▄█ █▀█ ▀▄▀ █▀█ █▄▄ █▀▄ █ █▀▀ ░█░   █▄▄ █▄█ █▄▀ ██▄
+// █▀█ █▀▄ █▀▀   █▀▄▀█ █▀▀ █▀█ █▀▀ █▀▀ █▀█   ░░█ ▄▀█ █░█ ▄▀█ █▀▀ █▀█ █ █▀█ ▀█▀   █▀▀ █▀█ █▀▄ █▀▀
+// █▀▀ █▄▀ █▀░   █░▀░█ ██▄ █▀▄ █▄█ ██▄ █▀▄   █▄█ █▀█ ▀▄▀ █▀█ █▄▄ █▀▄ █ █▀▀ ░█░   █▄▄ █▄█ █▄▀ ██▄
 
+// The list on screen is the source of truth. Whenever it changes (add, delete,
+// drag to reorder), the file input is rebuilt in the same order, so the server
+// merges the PDFs in exactly the order shown.
 
-$(document).ready(function () {
-	// When a file is selected
-	$('input[name="pdfs"]').change(function () {
-		// Get the selected files
-		var files = $(this)[0].files;
+(function () {
+	var input = document.querySelector('input[name="pdfs"]');
+	var list = document.getElementById('pdf-list');
+	var pdfHead = document.querySelector('.pdfhead');
 
-		// Loop through each file
-		for (var i = 0; i < files.length; i++) {
-			// Create a URL for the selected file
-			var url = URL.createObjectURL(files[i]);
+	// Each entry: { id, file, url }
+	var entries = [];
+	var nextId = 1;
 
-			// Add the PDF file to the list
-			addPdfToList(files[i].name, url);
-
-		}
-	});
-});
-
-function addPdfToList(name, url) {
-
-	// Create a list item element
-
-	// Append the h1 tag to the pdfhead div only if it doesn't exist
-	var pdfHead = $('.pdfhead');
-	if (pdfHead.children('h1').length === 0) {
-		var h1 = $('<h1/>', {
-			text: 'Selected PDFs'
-		});
-		pdfHead.append(h1);
+	function fileKey(file) {
+		return file.name + '|' + file.size + '|' + file.lastModified;
 	}
 
-	var li = document.createElement("li");
-	li.className = "list-group-item d-flex justify-content-between align-items-center";
-	// Check if this is the first item in the list
+	function syncInput() {
+		var dt = new DataTransfer();
+		entries.forEach(function (entry) {
+			dt.items.add(entry.file);
+		});
+		input.files = dt.files;
+	}
 
-	// Create a link element with the name of the file and the URL as the href attribute
-	var a = document.createElement("a");
-	a.innerText = name;
-	a.href = url;
-	a.target = "_blank";
+	function render() {
+		list.innerHTML = '';
 
-
-	// Create a delete button element
-	var button = document.createElement("button");
-	button.innerText = "Delete";
-	button.className = "btn btn-danger"
-	button.onclick = function () {
-		// Remove the list item from the list
-		li.remove();
-		// Remove the corresponding file from the input field
-		var input = $('input[name="pdfs"]');
-		var files = input[0].files;
-		var newFiles = [];
-		for (var i = 0; i < files.length; i++) {
-			if (files[i].name !== name) {
-				newFiles.push(files[i]);
-			}
+		if (entries.length === 0) {
+			pdfHead.innerHTML = '';
+			return;
 		}
-		input[0].files = newFiles;
-	};
 
-	// Add the link and delete button to the list item
-	li.appendChild(a);
-	li.appendChild(button);
-	// Add margin to the link and delete button
-	a.style.marginRight = "10px";
-	a.style.textDecoration = "none";
-	button.style.marginLeft = "10px";
-	// Add the list item to the list
-	document.getElementById("pdf-list").appendChild(li);
-}
-
-
-
-// █▀█ █▀▄ █▀▀   █▀▄▀█ █▀▀ █▀█ █▀▀ █▀▀ █▀█   ░░█ ▄▀█ █░█ ▄▀█ █▀▀ █▀█ █ █▀█ ▀█▀   █▀▀ █▀█ █▀▄ █▀▀   █▀▀ █▄░█ █▀▄
-// █▀▀ █▄▀ █▀░   █░▀░█ ██▄ █▀▄ █▄█ ██▄ █▀▄   █▄█ █▀█ ▀▄▀ █▀█ █▄▄ █▀▄ █ █▀▀ ░█░   █▄▄ █▄█ █▄▀ ██▄   ██▄ █░▀█ █▄▀
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		if (!pdfHead.querySelector('h1')) {
+			pdfHead.innerHTML =
+				'<h1>Selected PDFs</h1>' +
+				'<p class="text-muted mb-0">Drag files to change the merge order</p>';
+		}
+
+		entries.forEach(function (entry, index) {
+			var li = document.createElement('li');
+			li.className = 'list-group-item d-flex justify-content-between align-items-center pdf-item';
+			li.dataset.id = entry.id;
+
+			var left = document.createElement('div');
+			left.className = 'd-flex align-items-center';
+
+			var handle = document.createElement('span');
+			handle.className = 'drag-handle';
+			handle.title = 'Drag to reorder';
+			handle.textContent = '\u2630';
+
+			var order = document.createElement('span');
+			order.className = 'pdf-order';
+			order.textContent = (index + 1) + '.';
+
+			var a = document.createElement('a');
+			a.textContent = entry.file.name;
+			a.href = entry.url;
+			a.target = '_blank';
+			a.style.textDecoration = 'none';
+
+			left.appendChild(handle);
+			left.appendChild(order);
+			left.appendChild(a);
+
+			var button = document.createElement('button');
+			button.type = 'button';
+			button.textContent = 'Delete';
+			button.className = 'btn btn-danger ml-2';
+			button.addEventListener('click', function () {
+				URL.revokeObjectURL(entry.url);
+				entries = entries.filter(function (e) { return e.id !== entry.id; });
+				syncInput();
+				render();
+			});
+
+			li.appendChild(left);
+			li.appendChild(button);
+			list.appendChild(li);
+		});
+	}
+
+	input.addEventListener('change', function () {
+		// Picking files again adds to the list instead of replacing it.
+		var existing = {};
+		entries.forEach(function (e) { existing[fileKey(e.file)] = true; });
+
+		Array.prototype.forEach.call(input.files, function (file) {
+			if (existing[fileKey(file)]) return;
+			existing[fileKey(file)] = true;
+			entries.push({ id: String(nextId++), file: file, url: URL.createObjectURL(file) });
+		});
+
+		syncInput();
+		render();
+	});
+
+	Sortable.create(list, {
+		animation: 150,
+		ghostClass: 'pdf-item-ghost',
+		chosenClass: 'pdf-item-chosen',
+		filter: 'button',
+		preventOnFilter: false,
+		onEnd: function () {
+			var byId = {};
+			entries.forEach(function (e) { byId[e.id] = e; });
+			entries = Array.prototype.map.call(list.children, function (li) {
+				return byId[li.dataset.id];
+			});
+			syncInput();
+			render();
+		}
+	});
+})();
+
+// █▀█ █▀▄ █▀▀   █▀▄▀█ █▀▀ █▀█ █▀▀ █▀▀ █▀█   ░░█ ▄▀█ █░█ ▄▀█ █▀▀ █▀█ █ █▀█ ▀█▀   █▀▀ █▀█ █▀▄ █▀▀   █▀▀ █▄░█ █▀▄
+// █▀▀ █▄▀ █▀░   █░▀░█ ██▄ █▀▄ █▄█ ██▄ █▀▄   █▄█ █▀█ ▀▄▀ █▀█ █▄▄ █▀▄ █ █▀▀ ░█░   █▄▄ █▄█ █▄▀ ██▄   ██▄ █░▀█ █▄▀

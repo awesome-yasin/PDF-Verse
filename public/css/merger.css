@@ -120,3 +120,28 @@ input[type="file"] {
     border-color: #8C5EE9;
     box-shadow: 2px solid #8C5EE9;
   }
+  /* Merge: drag-to-reorder list */
+  .pdf-item {
+    cursor: grab;
+    user-select: none;
+  }
+  .pdf-item:active {
+    cursor: grabbing;
+  }
+  .drag-handle {
+    color: #8C5EE9;
+    font-size: 18px;
+    margin-right: 12px;
+  }
+  .pdf-order {
+    font-weight: bold;
+    margin-right: 8px;
+    min-width: 24px;
+  }
+  .pdf-item-ghost {
+    opacity: 0.4;
+    background-color: #f1eafd;
+  }
+  .pdf-item-chosen {
+    box-shadow: 0 2px 8px rgba(140, 94, 233, 0.35);
+  }
