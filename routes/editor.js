@@ -3,7 +3,6 @@ const multer = require('multer');
 const router = express.Router();
 
 const { PDFDocument } = require('pdf-lib');
-const app = express();
 
 // Set up the storage for uploaded files
 const storage = multer.memoryStorage();
@@ -18,7 +17,7 @@ router.get('/pdfeditor', (req, res) => {
 router.post('/editor', upload.single('pdf'), async (req, res) => {
   if (!req.file) {
     // If no file is uploaded, show an error message
-    res.render('editor', { title: 'PDF Editor', error: 'Please select a PDF file to upload.' });
+    res.status(400).render('pdfeditor', { title: 'PDF Editor', error: 'Please select a PDF file to upload.' });
   } else {
     try {
       // Load the uploaded PDF file using pdf-lib
@@ -32,7 +31,7 @@ router.post('/editor', upload.single('pdf'), async (req, res) => {
       res.render('main-editor', { title: 'PDF Editor', numPages, dataUri });
     } catch (err) {
       // If there is an error loading the PDF document, show an error message
-      res.render('editor', { title: 'PDF Editor', error: `Error loading PDF file: ${err.message}` });
+      res.status(400).render('pdfeditor', { title: 'PDF Editor', error: `Error loading PDF file: ${err.message}` });
     }
   }
 });

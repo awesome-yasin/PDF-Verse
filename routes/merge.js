@@ -17,10 +17,8 @@ const upload = multer({
   },
 });
 
-let pdfFiles = [];
-
 router.get('/', (req, res) => {
-  res.render('index', { pdfFiles });
+  res.render('index');
 });
 
 router.post('/merge', upload.array('pdfs'), async (req, res) => {
@@ -35,23 +33,10 @@ router.post('/merge', upload.array('pdfs'), async (req, res) => {
       'Content-Disposition': `attachment; filename="${fileName}"`,
     });
     res.send(Buffer.from(mergedPdf));
-    
-    // Store the uploaded PDF files in an array for display on the page
-    pdfFiles = req.files.map((file) => file.originalname);
   } catch (err) {
     console.error(err);
     res.status(500).send('An error occurred while merging the PDFs');
   }
-});
-
-
-
-// Set up the route for deleting uploaded PDF files
-router.get('/delete/:index', (req, res) => {
-  const { index } = req.params;
-  const fileName = pdfFiles[index];
-  pdfFiles.splice(index, 1);
-  res.redirect('/');
 });
 
 async function mergePdfs(pdfs) {
