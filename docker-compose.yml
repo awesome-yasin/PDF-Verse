@@ -1,0 +1,15 @@
+services:
+  pdf-forge:
+    build: .
+    image: pdf-forge:latest
+    container_name: pdf-forge
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+    ports:
+      # Reachable from your LAN (and Tailscale if it runs on the host).
+      # To allow Tailscale only, bind to the host's Tailscale IP instead:
+      #   - "<tailscale-ip>:3000:3000"
+      - "3000:3000"
+    # Chromium (Word -> PDF) needs more shared memory than Docker's 64 MB default.
+    shm_size: "256mb"
